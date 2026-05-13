@@ -1,181 +1,123 @@
 // =========================================================
-// INDIA CULTURAL JOURNEY
-// FINAL CLEAN VERSION (WITHOUT SAREE SCENE)
-// p5.js
+// INDIA CULTURAL JOURNEY - FIXED VERSION
 // =========================================================
 
 let scene = 0;
-
 let fireworks = [];
 let rangoliRotation = 0;
 
 function setup() {
-
   createCanvas(windowWidth, windowHeight);
-
   angleMode(DEGREES);
-
   textFont("Georgia");
 }
 
 function draw() {
-
   background(240);
 
   // SCENES
   if (scene == 0) travellerScene();
-
   if (scene == 1) sunriseScene();
-
   if (scene == 2) rangoliScene();
-
   if (scene == 3) ghungrooScene();
-
   if (scene == 4) diyaScene();
-
   if (scene == 5) indiaScene();
 
   // NEXT BUTTON
   nextButton();
 }
 
-// =========================================================
-// NEXT BUTTON
-// =========================================================
-
 function nextButton() {
-
   push();
-
   fill(20);
-
   stroke(255);
-
   strokeWeight(2);
-
   rect(width - 160, height - 80, 130, 50, 12);
-
   noStroke();
-
   fill(255);
-
   textAlign(CENTER, CENTER);
-
   textSize(24);
-
   text("NEXT ➜", width - 95, height - 55);
-
   pop();
 }
 
-// =========================================================
-// MOUSE CLICK
-// =========================================================
-
 function mousePressed() {
-
   if (
     mouseX > width - 160 &&
     mouseX < width - 30 &&
     mouseY > height - 80 &&
     mouseY < height - 30
   ) {
-
     scene++;
-
     if (scene > 5) {
-
       scene = 0;
     }
   }
 }
 
 // =========================================================
-// SCENE 1 — TRAVELLER
+// SCENE 1 — TRAVELLER (FIXED)
 // =========================================================
 
 function travellerScene() {
-
   background(255, 236, 210);
 
   fill(60);
-
   textSize(44);
-
   textAlign(CENTER);
-
   text("A Traveller Begins Journey Through India", width / 2, 70);
 
-  // ROAD
+  // 1. ROAD
   fill(80);
-
   quad(0, 720, 1280, 720, 850, 350, 430, 350);
 
-  // SUN
+  // 2. SUN
   fill(255, 180, 0);
-
+  noStroke();
   ellipse(1100, 120, 120);
 
-  // CLOUDS
-  drawCloud(250, 130);
+  // 3. CLOUDS (Direct code to avoid function error)
+  fill(255);
+  ellipse(250, 130, 60, 40);
+  ellipse(280, 120, 65, 45);
+  ellipse(450, 100, 80, 50);
+  ellipse(480, 90, 70, 40);
 
-  drawCloud(450, 100);
-
-  // PERSON
-  let px = constrain(mouseX, 150, width - 150);
-
-  drawTraveller(px, 500);
+  // 4. PERSON - Constrained to Road boundaries
+  // Yahan 450 aur 830 traveller ko road ke andar rakhenge
+  let px = constrain(mouseX, 450, 830); 
+  drawTraveller(px, 550);
 
   fill(50);
-
   textSize(24);
-
+  textAlign(CENTER);
   text("Move mouse to walk through the journey", width / 2, 660);
 }
 
 function drawTraveller(x, y) {
-
   // HEAD
   fill(255, 220, 180);
-
+  stroke(0);
+  strokeWeight(1);
   ellipse(x, y - 110, 45);
 
   // BODY
   stroke(30);
-
   strokeWeight(5);
-
   line(x, y - 90, x, y);
 
   // ARMS
   line(x, y - 50, x - 25, y - 10);
-
   line(x, y - 50, x + 25, y - 10);
 
   // LEGS
   line(x, y, x - 20, y + 45);
-
   line(x, y, x + 20, y + 45);
 
   // BAG
   noStroke();
-
   fill(160, 70, 40);
-
   rect(x - 20, y - 80, 28, 35, 6);
-}
-
-function drawCloud(x, y) {
-
-  fill(255);
-
-  noStroke();
-
-  ellipse(x, y, 60);
-
-  ellipse(x + 30, y - 10, 65);
-
-  ellipse(x + 70, y, 55);
 }
 
 // =========================================================
@@ -247,8 +189,9 @@ function sunriseScene() {
   text("Drag mouse up to see the sunrise and greeting", width / 2, 690);
 }
 // =========================================================
-// SCENE 3 — INTERACTIVE TRADITIONAL RANGOLI
+// SCENE 3 — INTERACTIVE TRADITIONAL RANGOLI (CRASH-PROOF)
 // =========================================================
+
 
 let litPetals = [false, false, false, false, false, false, false, false];
 let centerLit = false;
