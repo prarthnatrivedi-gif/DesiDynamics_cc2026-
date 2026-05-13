@@ -11,7 +11,7 @@ let rangoliRotation = 0;
 
 function setup() {
 
-  createCanvas(1280, 720);
+  createCanvas(windowWidth, windowHeight);
 
   angleMode(DEGREES);
 
@@ -179,142 +179,207 @@ function drawCloud(x, y) {
 }
 
 // =========================================================
-// SCENE 2 — SUNRISE
+// SCENE 2 — INTERACTIVE SUNRISE (HINDI TEXT + MIDDLE POSITION)
 // =========================================================
-
 function sunriseScene() {
-
-  for (let i = 0; i < height; i++) {
-
-    stroke(
-      255,
-      180 - i / 6,
-      120
-    );
-
+  // 1. SKY GRADIENT
+  let skyTransition = map(mouseY, 0, height, 1, 0); 
+  noStroke();
+  for (let i = 0; i < 420; i++) {
+    let inter = map(i, 0, 420, 0, 1);
+    let c1 = lerpColor(color(255, 100, 50), color(135, 206, 235), skyTransition);
+    let c2 = lerpColor(color(255, 200, 100), color(200, 230, 255), skyTransition);
+    let skyColor = lerpColor(c1, c2, inter);
+    stroke(skyColor);
     line(0, i, width, i);
   }
 
-  // WATER
+  // 2. USER CONTROLLED SUN (No Shadow)
+  let sunX = width / 2;
+  let sunY = constrain(mouseY, 100, 450); 
+  
   noStroke();
+  fill(255, 255, 210); 
+  ellipse(sunX, sunY, 110);
 
-  fill(40, 120, 220);
-
+  // 3. NATURAL WAVES
+  fill(30, 90, 180);
+  noStroke();
   rect(0, 420, width, 300);
 
-  // WAVES
-  stroke(255);
-
-  strokeWeight(2);
-
-  for (let x = 0; x < width; x += 20) {
-
-    let wave = sin(x * 0.03 + frameCount * 2) * 12;
-
-    line(x, 520 + wave, x + 20, 520 + wave);
+  for (let j = 0; j < 5; j++) {
+    let yOffset = 440 + j * 50;
+    stroke(255, 255, 255, 80 - j * 10);
+    strokeWeight(2);
+    noFill();
+    beginShape();
+    for (let x = 0; x <= width; x += 20) {
+      let waveHeight = sin(x * 0.02 + frameCount * (1.5 + j * 0.5)) * 15;
+      vertex(x, yOffset + waveHeight);
+    }
+    endShape();
   }
 
-  // SUN
-  let sunY = map(
-    sin(frameCount * 0.3),
-    -1,
-    1,
-    280,
-    360
-  );
+  // 4. HINDI NAMASTE TEXT (Large & Centered in Waves)
+  let textAlpha = map(sunY, 450, 150, 0, 255); 
+  
+  push();
+  fill(255, 255, 255, textAlpha);
+  textAlign(CENTER);
+  
+  // Hindi ke liye "Aparajita" ya default "Arial" accha kaam karta hai
+  // Kunstler Script Hindi support nahi karta, isliye bold elegant look diya hai
+  textFont("Aparajita"); 
+  textStyle(BOLD);
+  textSize(140); // Size bada kar diya hai taaki middle area cover ho jaye
+  
+  // Waves ke bilkul middle mein (Y = 580)
+  text("नमस्ते", width / 2, 580); 
+  pop();
 
-  fill(255, 200, 0);
-
+  // 5. INSTRUCTION
   noStroke();
-
-  ellipse(width / 2, sunY, 160);
-
-  // REFLECTION
-  fill(255, 200, 0, 90);
-
-  ellipse(width / 2, 520, 120, 260);
-
   fill(255);
-
-  textSize(46);
-
-  text("Sunrise of Traditions", width / 2, 80);
+  textStyle(NORMAL);
+  textFont("Georgia"); 
+  textSize(18);
+  textAlign(CENTER);
+  text("Drag mouse up to see the sunrise and greeting", width / 2, 690);
 }
+// =========================================================
+// SCENE 3 — INTERACTIVE TRADITIONAL RANGOLI
+// =========================================================
 
-// =========================================================
-// SCENE 3 — RANGOLI
-// =========================================================
+let litPetals = [false, false, false, false, false, false, false, false];
+let centerLit = false;
 
 function rangoliScene() {
+  background(35, 25, 20); // Darker floor for lighting effect
 
-  background(25);
-
+  push();
   translate(width / 2, height / 2);
 
-  rangoliRotation += 0.4;
-
-  rotate(rangoliRotation);
-
-  for (let i = 0; i < 360; i += 30) {
-
+  // 1. OUTER GREEN LEAVES
+  for (let i = 0; i < 8; i++) {
     push();
+    rotate(i * 45 + 22.5);
+    // Check if mouse is near this petal to light it up
+    let d = dist(mouseX - width/2, mouseY - height/2, cos(i * 45 + 22.5) * 200, sin(i * 45 + 22.5) * 200);
+    if (d < 60) litPetals[i] = true;
 
-    rotate(i);
-
-    fill(
-      255,
-      random(120, 255),
-      random(120, 255)
-    );
-
-    ellipse(180, 0, 90, 35);
-
-    fill(255, 200, 0);
-
-    ellipse(120, 0, 35);
-
+    fill(litPetals[i] ? color(50, 200, 50) : color(20, 60, 20)); 
+    stroke(255, 150);
+    strokeWeight(1);
+    beginShape();
+    vertex(180, 0);
+    bezierVertex(230, -40, 230, 40, 180, 0);
+    endShape(CLOSE);
     pop();
   }
 
-  // CENTER
-  fill(255, 140, 0);
+  // 2. RED PETALS
+  for (let i = 0; i < 8; i++) {
+    push();
+    rotate(i * 45);
+    fill(litPetals[i] ? color(255, 50, 50) : color(100, 20, 20));
+    stroke(255, 200);
+    arc(140, 0, 100, 120, -90, 90, PIE);
+    
+    // White decorative lines
+    stroke(255, litPetals[i] ? 255 : 50);
+    for(let j = -2; j <= 2; j++) {
+       line(190, j*12, 210, j*15);
+       ellipse(212, j*15, 4);
+    }
+    pop();
+  }
 
-  ellipse(0, 0, 140);
-
-  fill(255);
-
-  ellipse(0, 0, 70);
-
-  fill(255, 140, 0);
-
-  ellipse(0, 0, 25);
-
-  resetMatrix();
-
-  fill(255);
-
-  textAlign(CENTER);
-
-  textSize(44);
-
-  text("Colours of India — Rangoli", width / 2, 70);
-
-  textSize(22);
-
-  text(
-    "Move mouse around the rangoli",
-    width / 2,
-    660
-  );
-
-  // PARTICLE GLOW
+  // 3. YELLOW INNER CIRCLE
+  fill(240, 190, 40);
   noStroke();
+  ellipse(0, 0, 205);
+  
+  // White border detail
+  noFill();
+  stroke(255, 200);
+  strokeWeight(4);
+  drawingContext.setLineDash([4, 8]);
+  ellipse(0, 0, 210);
+  drawingContext.setLineDash([]);
 
-  fill(random(255), random(255), random(255), 140);
+  // 4. CENTER DIYA
+  // If all petals are lit, light the center
+  if (!litPetals.includes(false)) centerLit = true;
+  drawTraditionalDiya(0, 0, centerLit);
 
-  ellipse(mouseX, mouseY, 25);
+  pop();
+
+  // 5. USER'S CANDLE (MOUSE)
+  drawUserCandle();
+
+  // INSTRUCTIONS
+  textAlign(CENTER);
+  fill(255, 220, 150);
+  textSize(22);
+  if (!centerLit) {
+    text("🕯️ Move the candle to light up each petal", width / 2, height - 120);
+  } else {
+    text("✨ Beautiful! The Rangoli is fully glowing", width / 2, height - 120);
+    textSize(14);
+    text("Press 'R' to reset", width/2, height - 90);
+  }
 }
 
+function drawTraditionalDiya(x, y, isLit) {
+  push();
+  translate(x, y + 25);
+  
+  // Base
+  fill(60, 30, 120);
+  stroke(255);
+  arc(0, 0, 100, 70, 0, 180, CHORD);
+  
+  if (isLit) {
+    // Flame
+    for (let i = 10; i > 0; i--) {
+      fill(255, 100 + i * 15, 0, 50);
+      noStroke();
+      ellipse(0, -35 - sin(frameCount * 10) * 2, 20 + i*4, 40 + i*4);
+    }
+    fill(255, 255, 200);
+    ellipse(0, -35, 15, 30);
+  } else {
+    // Unlit wick
+    stroke(50);
+    line(0, -5, 0, -25);
+  }
+  pop();
+}
+
+function drawUserCandle() {
+  let cx = mouseX;
+  let cy = mouseY;
+  
+  noStroke();
+  // Candle Light Glow
+  for(let i=5; i>0; i--) {
+    fill(255, 150, 0, 30);
+    ellipse(cx, cy, i * 25);
+  }
+  // Candle Body
+  fill(255, 230, 200);
+  rect(cx - 10, cy, 20, 40, 5);
+  // Small Flame
+  fill(255, 255, 0);
+  ellipse(cx, cy - 5, 10, 18);
+}
+
+function keyPressed() {
+  if (key === 'r' || key === 'R') {
+    litPetals = [false, false, false, false, false, false, false, false];
+    centerLit = false;
+  }
+}
 // =========================================================
 // SCENE 4 — GHUNGHROO
 // =========================================================
