@@ -1,7 +1,3 @@
-// =========================================================
-// INDIA CULTURAL JOURNEY - FINAL FIXED VERSION
-// =========================================================
-
 let birdSound; 
 let scene = 0;
 let fireworks = [];
@@ -9,12 +5,15 @@ let rangoliDots = [];
 let finalMapImg;
 let curtainWidth = 400; 
 let stateIdx = 0;
+let isMusicStarted = false; // Isse music pehle click par shuru hoga
+let fwSound;
 
 function preload() {
-  // Dono cheezein ek hi preload mein honi chahiye
-  finalMapImg = loadImage('image_2c3dd6.png');
-  birdSound = loadSound('birds.mp3'); 
+  finalMapImg = loadImage('image_2c3dd6.png'); // Teri map photo
+  birdSound = loadSound('birds.mp3');         // Birds ki sound
+  bgMusic = loadSound('music.mp3');           // Teri compressed tabla-flute sound
 }
+
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -26,25 +25,25 @@ function setup() {
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
-
 function draw() {
   background(240);
 
-  // SCENES LOGIC
-  if (scene == 0) {
-    travellerScene();
-    birdSound.stop(); // Scene 0 pe sound band
+  // Music Logic
+  if (scene >= 0 && scene <= 2) {
+    if (isMusicStarted && !bgMusic.isPlaying()) {
+      bgMusic.loop();
+      bgMusic.setVolume(0.4);
+    }
+  } else {
+    bgMusic.stop();
   }
 
-  if (scene == 1) {
+  // Scene Switching (Ek ke baad ek "else if" use karo)
+  if (scene == 0) travellerScene();
+  else if (scene == 1) {
     sunriseScene();
-    // BIRD SOUND LOGIC
-    if (!birdSound.isPlaying()) {
-      birdSound.loop();
-      birdSound.setVolume(0.3);
-    }
-  } else if (scene != 1) {
-    // Agar scene 1 nahi hai toh sound stop
+    if (!birdSound.isPlaying()) birdSound.loop();
+  } else {
     birdSound.stop();
   }
 
@@ -55,6 +54,7 @@ function draw() {
 
   nextButton();
 }
+
 
 // =========================================================
 // UI & NAVIGATION
@@ -73,16 +73,18 @@ function nextButton() {
   text("NEXT ➜", width - 95, height - 55);
   pop();
 }
-
 function mousePressed() {
+  // Pehla click hote hi music ka flag ON ho jayega
+  if (!isMusicStarted) isMusicStarted = true;
+
+  // Next Button ka logic (Jo tune pehle likha tha)
   if (mouseX > width - 160 && mouseX < width - 30 && mouseY > height - 80 && mouseY < height - 30) {
     scene++;
     if (scene > 5) scene = 0;
-    
-    // Parda reset karne ke liye jab Ghungroo scene aaye
     if (scene == 3) curtainWidth = 400; 
   }
 }
+
 
 // =========================================================
 // SCENE 1 — TRAVELLER (FIXED)
