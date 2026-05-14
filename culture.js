@@ -1,64 +1,92 @@
 // =========================================================
-// INDIA CULTURAL JOURNEY - FIXED VERSION
+// INDIA CULTURAL JOURNEY - FINAL FIXED VERSION
 // =========================================================
 
+let birdSound; 
 let scene = 0;
 let fireworks = [];
-let rangoliRotation = 0;
+let rangoliDots = [];
+let finalMapImg;
+let curtainWidth = 400; 
+let stateIdx = 0;
+
+function preload() {
+  // Dono cheezein ek hi preload mein honi chahiye
+  finalMapImg = loadImage('image_2c3dd6.png');
+  birdSound = loadSound('birds.mp3'); 
+}
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   angleMode(DEGREES);
   textFont("Georgia");
+  document.body.style.overflow = 'hidden'; 
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
 }
 
 function draw() {
   background(240);
 
-  // SCENES
-  if (scene == 0) travellerScene();
-  if (scene == 1) sunriseScene();
+  // SCENES LOGIC
+  if (scene == 0) {
+    travellerScene();
+    birdSound.stop(); // Scene 0 pe sound band
+  }
+
+  if (scene == 1) {
+    sunriseScene();
+    // BIRD SOUND LOGIC
+    if (!birdSound.isPlaying()) {
+      birdSound.loop();
+      birdSound.setVolume(0.3);
+    }
+  } else if (scene != 1) {
+    // Agar scene 1 nahi hai toh sound stop
+    birdSound.stop();
+  }
+
   if (scene == 2) rangoliScene();
   if (scene == 3) ghungrooScene();
   if (scene == 4) diyaScene();
   if (scene == 5) indiaScene();
 
-  // NEXT BUTTON
   nextButton();
 }
+
+// =========================================================
+// UI & NAVIGATION
+// =========================================================
 
 function nextButton() {
   push();
   fill(20);
-  stroke(255);
+  stroke(255, 200);
   strokeWeight(2);
   rect(width - 160, height - 80, 130, 50, 12);
   noStroke();
   fill(255);
   textAlign(CENTER, CENTER);
-  textSize(24);
+  textSize(22);
   text("NEXT ➜", width - 95, height - 55);
   pop();
 }
 
 function mousePressed() {
-  if (
-    mouseX > width - 160 &&
-    mouseX < width - 30 &&
-    mouseY > height - 80 &&
-    mouseY < height - 30
-  ) {
+  if (mouseX > width - 160 && mouseX < width - 30 && mouseY > height - 80 && mouseY < height - 30) {
     scene++;
-    if (scene > 5) {
-      scene = 0;
-    }
+    if (scene > 5) scene = 0;
+    
+    // Parda reset karne ke liye jab Ghungroo scene aaye
+    if (scene == 3) curtainWidth = 400; 
   }
 }
 
 // =========================================================
 // SCENE 1 — TRAVELLER (FIXED)
 // =========================================================
-
 function travellerScene() {
   background(255, 236, 210);
 
@@ -120,397 +148,471 @@ function drawTraveller(x, y) {
   rect(x - 20, y - 80, 28, 35, 6);
 }
 
+
 // =========================================================
-// SCENE 2 — INTERACTIVE SUNRISE (HINDI TEXT + MIDDLE POSITION)
+// SCENE 1 — SUNRISE (SOUND HERE)
 // =========================================================
 function sunriseScene() {
-  // 1. SKY GRADIENT
-  let skyTransition = map(mouseY, 0, height, 1, 0); 
-  noStroke();
-  for (let i = 0; i < 420; i++) {
-    let inter = map(i, 0, 420, 0, 1);
+  let skyTransition = map(mouseY, 0, height, 1, 0);
+  for (let i = 0; i < height * 0.6; i++) {
+    let inter = map(i, 0, height * 0.6, 0, 1);
     let c1 = lerpColor(color(255, 100, 50), color(135, 206, 235), skyTransition);
     let c2 = lerpColor(color(255, 200, 100), color(200, 230, 255), skyTransition);
-    let skyColor = lerpColor(c1, c2, inter);
-    stroke(skyColor);
+    stroke(lerpColor(c1, c2, inter));
     line(0, i, width, i);
   }
 
-  // 2. USER CONTROLLED SUN (No Shadow)
-  let sunX = width / 2;
-  let sunY = constrain(mouseY, 100, 450); 
-  
+  let sunY = constrain(mouseY, 100, 450);
   noStroke();
-  fill(255, 255, 210); 
-  ellipse(sunX, sunY, 110);
+  fill(255, 255, 210);
+  ellipse(width/2, sunY, 100);
 
-  // 3. NATURAL WAVES
   fill(30, 90, 180);
-  noStroke();
-  rect(0, 420, width, 300);
+  rect(0, height * 0.6, width, height * 0.4);
 
-  for (let j = 0; j < 5; j++) {
-    let yOffset = 440 + j * 50;
-    stroke(255, 255, 255, 80 - j * 10);
-    strokeWeight(2);
-    noFill();
-    beginShape();
-    for (let x = 0; x <= width; x += 20) {
-      let waveHeight = sin(x * 0.02 + frameCount * (1.5 + j * 0.5)) * 15;
-      vertex(x, yOffset + waveHeight);
-    }
-    endShape();
-  }
-
-  // 4. HINDI NAMASTE TEXT (Large & Centered in Waves)
-  let textAlpha = map(sunY, 450, 150, 0, 255); 
-  
-  push();
-  fill(255, 255, 255, textAlpha);
+  let textAlpha = map(sunY, 450, 150, 0, 255);
+  fill(255, textAlpha);
+  textSize(100);
   textAlign(CENTER);
-  
-  // Hindi ke liye "Aparajita" ya default "Arial" accha kaam karta hai
-  // Kunstler Script Hindi support nahi karta, isliye bold elegant look diya hai
-  textFont("Aparajita"); 
-  textStyle(BOLD);
-  textSize(140); // Size bada kar diya hai taaki middle area cover ho jaye
-  
-  // Waves ke bilkul middle mein (Y = 580)
-  text("नमस्ते", width / 2, 580); 
-  pop();
-
-  // 5. INSTRUCTION
-  noStroke();
-  fill(255);
-  textStyle(NORMAL);
-  textFont("Georgia"); 
-  textSize(18);
-  textAlign(CENTER);
-  text("Drag mouse up to see the sunrise and greeting", width / 2, 690);
+  text("नमस्ते", width / 2, height * 0.8);
 }
+
 // =========================================================
 // SCENE 3 — INTERACTIVE TRADITIONAL RANGOLI (CRASH-PROOF)
 // =========================================================
-
-
-let litPetals = [false, false, false, false, false, false, false, false];
-let centerLit = false;
-
 function rangoliScene() {
-  background(35, 25, 20); // Darker floor for lighting effect
+
+  background(20, 12, 28);
+
+  textAlign(CENTER);
+
+  fill(255);
+
+  textSize(44);
+
+  text("Interactive Rangoli", width / 2, 70);
+
+  // BACKGROUND GLOW
+  noStroke();
+
+  for (let i = 700; i > 0; i -= 30) {
+
+    fill(120, 40, 80, 4);
+
+    ellipse(width / 2, height / 2, i);
+  }
 
   push();
+
   translate(width / 2, height / 2);
 
-  // 1. OUTER GREEN LEAVES
-  for (let i = 0; i < 8; i++) {
-    push();
-    rotate(i * 45 + 22.5);
-    // Check if mouse is near this petal to light it up
-    let d = dist(mouseX - width/2, mouseY - height/2, cos(i * 45 + 22.5) * 200, sin(i * 45 + 22.5) * 200);
-    if (d < 60) litPetals[i] = true;
+  rotate(frameCount * 0.05);
 
-    fill(litPetals[i] ? color(50, 200, 50) : color(20, 60, 20)); 
-    stroke(255, 150);
-    strokeWeight(1);
+  // =====================================================
+  // OUTER PETALS
+  // =====================================================
+
+  for (let i = 0; i < 16; i++) {
+
+    push();
+
+    rotate(i * 22.5);
+
+    let px = cos(i * 22.5) * 190;
+    let py = sin(i * 22.5) * 190;
+
+    let d = dist(mouseX - width / 2, mouseY - height / 2, px, py);
+
+    // HUMAN INTERACTION
+    if (d < 90) {
+
+      fill(255, 180, 120);
+
+      rangoliDots.push({
+        x: width / 2 + px,
+        y: height / 2 + py,
+        size: random(3, 8)
+      });
+
+    } else {
+
+      fill(140, 60, 120);
+    }
+
+    stroke(255, 170);
+
+    strokeWeight(1.5);
+
     beginShape();
-    vertex(180, 0);
-    bezierVertex(230, -40, 230, 40, 180, 0);
+
+    vertex(100, 0);
+
+    bezierVertex(230, -65, 230, 65, 100, 0);
+
     endShape(CLOSE);
+
+    // GOLD DETAILS
+    noStroke();
+
+    fill(255, 220, 140);
+
+    ellipse(150, 0, 18);
+
+    ellipse(185, 0, 9);
+
     pop();
   }
 
-  // 2. RED PETALS
-  for (let i = 0; i < 8; i++) {
+  // =====================================================
+  // INNER FLOWER
+  // =====================================================
+
+  for (let i = 0; i < 12; i++) {
+
     push();
-    rotate(i * 45);
-    fill(litPetals[i] ? color(255, 50, 50) : color(100, 20, 20));
-    stroke(255, 200);
-    arc(140, 0, 100, 120, -90, 90, PIE);
-    
-    // White decorative lines
-    stroke(255, litPetals[i] ? 255 : 50);
-    for(let j = -2; j <= 2; j++) {
-       line(190, j*12, 210, j*15);
-       ellipse(212, j*15, 4);
-    }
+
+    rotate(i * 30 - frameCount * 0.2);
+
+    fill(70, 170, 150);
+
+    stroke(255, 120);
+
+    ellipse(100, 0, 90, 40);
+
     pop();
   }
 
-  // 3. YELLOW INNER CIRCLE
-  fill(240, 190, 40);
-  noStroke();
-  ellipse(0, 0, 205);
-  
-  // White border detail
-  noFill();
-  stroke(255, 200);
-  strokeWeight(4);
-  drawingContext.setLineDash([4, 8]);
-  ellipse(0, 0, 210);
-  drawingContext.setLineDash([]);
+  // =====================================================
+  // CENTER MANDALA
+  // =====================================================
 
-  // 4. CENTER DIYA
-  // If all petals are lit, light the center
-  if (!litPetals.includes(false)) centerLit = true;
-  drawTraditionalDiya(0, 0, centerLit);
+  noStroke();
+
+  fill(255, 210, 120);
+
+  ellipse(0, 0, 160);
+
+  fill(255);
+
+  ellipse(0, 0, 90);
+
+  fill(255, 150, 80);
+
+  ellipse(0, 0, 42);
+
+  // CENTER GLOW
+  fill(255, 220, 120, 50 + sin(frameCount * 4) * 30);
+
+  ellipse(0, 0, 220);
 
   pop();
 
-  // 5. USER'S CANDLE (MOUSE)
-  drawUserCandle();
+  // =====================================================
+  // PARTICLES
+  // =====================================================
 
-  // INSTRUCTIONS
-  textAlign(CENTER);
-  fill(255, 220, 150);
-  textSize(22);
-  if (!centerLit) {
-    text("🕯️ Move the candle to light up each petal", width / 2, height - 120);
-  } else {
-    text("✨ Beautiful! The Rangoli is fully glowing", width / 2, height - 120);
-    textSize(14);
-    text("Press 'R' to reset", width/2, height - 90);
-  }
-}
+  for (let i = rangoliDots.length - 1; i >= 0; i--) {
 
-function drawTraditionalDiya(x, y, isLit) {
-  push();
-  translate(x, y + 25);
-  
-  // Base
-  fill(60, 30, 120);
-  stroke(255);
-  arc(0, 0, 100, 70, 0, 180, CHORD);
-  
-  if (isLit) {
-    // Flame
-    for (let i = 10; i > 0; i--) {
-      fill(255, 100 + i * 15, 0, 50);
-      noStroke();
-      ellipse(0, -35 - sin(frameCount * 10) * 2, 20 + i*4, 40 + i*4);
+    let p = rangoliDots[i];
+
+    noStroke();
+
+    fill(255, 220, 150, 120);
+
+    ellipse(p.x, p.y, p.size);
+
+    p.size -= 0.08;
+
+    if (p.size <= 0) {
+
+      rangoliDots.splice(i, 1);
     }
-    fill(255, 255, 200);
-    ellipse(0, -35, 15, 30);
-  } else {
-    // Unlit wick
-    stroke(50);
-    line(0, -5, 0, -25);
   }
-  pop();
-}
 
-function drawUserCandle() {
-  let cx = mouseX;
-  let cy = mouseY;
-  
+  // =====================================================
+  // DIYA FOLLOWING MOUSE
+  // =====================================================
+
+  drawInteractiveDiya(mouseX, mouseY);
+
+  // MOUSE LIGHT
   noStroke();
-  // Candle Light Glow
-  for(let i=5; i>0; i--) {
-    fill(255, 150, 0, 30);
-    ellipse(cx, cy, i * 25);
-  }
-  // Candle Body
-  fill(255, 230, 200);
-  rect(cx - 10, cy, 20, 40, 5);
-  // Small Flame
-  fill(255, 255, 0);
-  ellipse(cx, cy - 5, 10, 18);
+
+  fill(255, 180, 0, 25);
+
+  ellipse(mouseX, mouseY, 120);
+
+  // TEXT
+  fill(255);
+
+  textSize(22);
+
+  text("Move the diya to light the rangoli", width / 2, height - 40);
 }
 
-function keyPressed() {
-  if (key === 'r' || key === 'R') {
-    litPetals = [false, false, false, false, false, false, false, false];
-    centerLit = false;
+
+
+// =========================================================
+// DIYA
+// =========================================================
+
+function drawInteractiveDiya(x, y) {
+
+  push();
+
+  translate(x, y);
+
+  // GLOW
+  noStroke();
+
+  for (let i = 70; i > 10; i -= 10) {
+
+    fill(255, 180, 0, 8);
+
+    ellipse(0, -18, i);
   }
+
+  // DIYA BASE
+  fill(170, 90, 40);
+
+  arc(0, 0, 44, 24, 0, 180);
+
+  // BORDER
+  stroke(255, 170);
+
+  strokeWeight(1);
+
+  noFill();
+
+  arc(0, 0, 44, 24, 0, 180);
+
+  // FLAME
+  noStroke();
+
+  fill(255, 220, 0);
+
+  ellipse(0, -18 + sin(frameCount * 8) * 2, 16, 30);
+
+  fill(255);
+
+  ellipse(0, -18 + sin(frameCount * 8) * 2, 7, 14);
+
+  pop();
 }
 // =========================================================
 // SCENE 4 — GHUNGHROO
 // =========================================================
+// Ye line file ke sabse upar (top) honi chahiye
 
 function ghungrooScene() {
+  let localStyles = [
+    { name: "RAJASTHANI GHOOMAR", color: [255, 87, 51], glow: [255, 195, 0] },
+    { name: "TAMIL BHARATNATYAM", color: [255, 215, 0], glow: [255, 69, 0] },
+    { name: "PUNJABI GIDDA", color: [46, 204, 113], glow: [218, 247, 166] }
+  ];
 
-  background(20, 15, 10);
+  if (typeof stateIdx === 'undefined') stateIdx = 0;
+  let current = localStyles[stateIdx];
 
-  fill(255, 215, 0);
+  background(15, 5, 5); 
 
-  textSize(46);
+  // 1. MOTION & LIGHTING
+  let speed = map(mouseX, 0, width, 0.05, 0.3);
+  let time = frameCount * speed;
+  let bounce = sin(time) * 15;
+  let handSwing = cos(time * 0.7) * 50;
 
-  textAlign(CENTER);
-
-  text("Kathak Ghungroo Rhythm", width / 2, 70);
-
-  // FLOOR
+  // Stage Glow
   noStroke();
+  fill(current.glow[0], current.glow[1], current.glow[2], 25);
+  ellipse(width/2, height - 120, 500, 120);
 
-  fill(70, 35, 10);
-
-  rect(0, 560, width, 160);
-
-  // FOOT CONTROL
-  let move = map(mouseX, 0, width, -35, 35);
-
-  // LEGS
-  stroke(240);
-
-  strokeWeight(18);
-
-  line(500, 220, 470, 500);
-
-  line(730, 220, 760, 500 + move);
-
-  // FEET
-  strokeWeight(10);
-
-  line(440, 520, 510, 520);
-
-  line(730, 520 + move, 800, 520 + move);
-
-  // GHUNGHROO BELTS
-  noStroke();
-
-  fill(180, 40, 20);
-
-  rect(445, 390, 65, 38, 10);
-
-  rect(735, 390 + move / 2, 65, 38, 10);
-
-  // BELLS
-  fill(255, 200, 0);
-
-  for (let i = 0; i < 12; i++) {
-
-    ellipse(450 + i * 6, 410, 11);
-
-    ellipse(740 + i * 6, 410 + move / 2, 11);
-  }
-
-  // SOUND WAVES
-  noFill();
-
-  for (let r = 20; r < 200; r += 22) {
-
-    stroke(255, 180, 0, 220 - r);
-
-    ellipse(770, 530 + move, r);
-  }
-
-  // HAND MUDRA
+  // 2. DRAW THE DOLL (Pehle Doll taaki wo pardo ke peeche dikhe)
   push();
+  translate(width/2, height/2 + 50);
 
-  translate(260, 310);
-
-  rotate(-20);
-
-  stroke(255);
-
+  // Legs
+  let legY = 220 + bounce;
+  stroke(245, 220, 180); 
   strokeWeight(12);
+  line(-25, 50, -35, legY); 
+  line(25, 50, 35, legY);  
 
+  // Ghungroo
+  noStroke();
+  fill(255, 215, 0);
+  for(let i = -45; i < -25; i += 7) ellipse(i, legY - 5, 6);
+  for(let i = 25; i < 45; i += 7) ellipse(i, legY - 5, 6);
+
+  // Dress
+  fill(current.color[0], current.color[1], current.color[2]);
+  stroke(255, 215, 0);
+  strokeWeight(3);
+  let flare = abs(sin(time * 0.5)) * 80;
+  beginShape();
+  vertex(-35, -20);
+  bezierVertex(-80, 50, -120 - flare, 100, -150 - flare, 160);
+  vertex(150 + flare, 160);
+  bezierVertex(120 + flare, 100, 80, 50, 35, -20);
+  endShape(CLOSE);
+
+  // Face & Body
+  noStroke();
+  fill(current.color[0] * 0.7, current.color[1] * 0.7, current.color[2] * 0.7);
+  rectMode(CENTER);
+  rect(0, -55, 65, 75, 10); 
+  fill(245, 220, 180);
+  ellipse(0, -130, 50, 60); 
+  fill(20);
+  arc(0, -135, 55, 50, 180, 360); 
+  ellipse(0, -165, 22); 
+  fill(255, 0, 0);
+  ellipse(0, -130, 5); 
+
+  // Arms
+  stroke(245, 220, 180);
+  strokeWeight(10);
   noFill();
-
-  arc(0, 0, 120, 120, 0, 180);
-
-  line(-35, -10, -70, -110);
-
-  line(-10, -30, -15, -145);
-
-  line(20, -30, 20, -150);
-
-  line(50, -10, 70, -105);
-
+  let lx = -130 * cos(time * 0.4);
+  let ly = -80 + handSwing;
+  bezier(-30, -85, -70, -100, -90, ly, lx, ly);
+  let rx = 130 * cos(time * 0.4 + PI);
+  let ry = -80 - handSwing;
+  bezier(30, -85, 70, -100, 90, ry, rx, ry);
   pop();
 
+  // 3. CURTAIN OPENING ANIMATION
+  // Parda dheere dheere khulega (curtainWidth kam hoga)
+  if (curtainWidth > 80) {
+    curtainWidth -= 2; 
+  }
+
+  let curtainCol = color(150, 0, 0); // Royal Red
   noStroke();
+  
+  // Left Curtain
+  fill(curtainCol);
+  rect(0, 0, curtainWidth, height);
+  // Gold Fringe (Side border)
+  fill(255, 215, 0);
+  rect(curtainWidth - 5, 0, 5, height);
+  
+  // Right Curtain
+  fill(curtainCol);
+  rect(width - curtainWidth, 0, curtainWidth, height);
+  // Gold Fringe (Side border)
+  fill(255, 215, 0);
+  rect(width - curtainWidth, 0, 5, height);
 
-  fill(255);
+  // Top Fixed Curtain (Valance)
+  fill(120, 0, 0);
+  rect(0, 0, width, 80);
+  fill(255, 215, 0);
+  rect(0, 75, width, 5);
 
+  // 4. UI TEXT
+  textAlign(CENTER);
+  fill(255, 215, 0);
   textSize(22);
-
-  text(
-    "Move mouse left-right to create rhythm",
-    width / 2,
-    660
-  );
+  text(current.name, width/2, 120);
 }
-
 // =========================================================
-// SCENE 5 — DIYA
+// SCENE 5 — diya
 // =========================================================
-
 function diyaScene() {
 
-  background(10, 10, 30);
+  background(8, 8, 30);
 
+  // STARS
+  noStroke();
+
+  for (let i = 0; i < 100; i++) {
+
+    fill(255, random(100, 255));
+
+    ellipse(random(width), random(height * 0.6), random(1, 4));
+  }
+
+  // TITLE
   fill(255);
-
-  textSize(46);
 
   textAlign(CENTER);
 
-  text("Festival of Lights", width / 2, 70);
+  textSize(48);
 
-  // DIYAS
+  text("Festival Of Lights ✨", width / 2, 70);
+
+  // FLOATING DIYAS
   for (let i = 0; i < 5; i++) {
 
-    let x = 170 + i * 230;
+    let x = 170 + i * 240;
 
-    // BOWL
-    fill(180, 90, 20);
+    let floatY = sin(frameCount * 2 + i * 40) * 15;
 
-    arc(x, 520, 130, 70, 0, 180);
+    let flame = sin(frameCount * 6 + i * 20) * 4;
 
     // GLOW
-    fill(255, 180, 0, 120);
+    for (let g = 120; g > 10; g -= 12) {
 
-    ellipse(x, 450, 70);
+      fill(255, 180, 0, 6);
+
+      ellipse(x, 480 + floatY, g);
+    }
+
+    // DIYA
+    fill(150, 70, 30);
+
+    arc(x, 530 + floatY, 140, 70, 0, 180);
+
+    fill(220, 120, 40);
+
+    arc(x, 530 + floatY, 100, 45, 0, 180);
 
     // FLAME
-    fill(255, 220, 0);
+    fill(255, 210, 0);
 
-    ellipse(
-      x,
-      450 + sin(frameCount * 5 + i * 20) * 5,
-      35,
-      70
-    );
+    ellipse(x, 455 + flame + floatY, 35, 75);
+
+    fill(255);
+
+    ellipse(x, 455 + flame + floatY, 12, 30);
   }
 
   // FIREWORKS
-  if (frameCount % 15 == 0) {
+  if (frameCount % 20 == 0) {
 
-    fireworks.push(
-      new Firework(
-        random(width),
-        random(120, 350)
-      )
-    );
+    fireworks.push(new Firework(random(width), random(100, 320)));
   }
 
-  for (let f of fireworks) {
+  for (let i = fireworks.length - 1; i >= 0; i--) {
 
-    f.update();
+    fireworks[i].update();
 
-    f.show();
+    fireworks[i].show();
+
+    if (fireworks[i].life <= 0) {
+
+      fireworks.splice(i, 1);
+    }
   }
+
+  // MOUSE MAGIC
+  fill(255, 180, 0, 30);
+
+  ellipse(mouseX, mouseY, 100);
 
   fill(255);
 
   textSize(22);
 
-  text(
-    "Move mouse for festive sparkles",
-    width / 2,
-    660
-  );
-
-  fill(
-    random(255),
-    random(255),
-    random(255),
-    150
-  );
-
-  ellipse(mouseX, mouseY, 25);
+  text("Move mouse for festive sparkles", width / 2, height - 40);
 }
+
+
+
+// =========================================================
+// FIREWORK
+// =========================================================
 
 class Firework {
 
@@ -527,190 +629,57 @@ class Firework {
 
   update() {
 
-    this.size += 4;
+    this.size += 5;
 
-    this.life -= 4;
+    this.life -= 5;
   }
 
   show() {
 
+    stroke(random(255), random(255), random(255), this.life);
+
+    strokeWeight(2);
+
     noFill();
 
-    stroke(
-      random(255),
-      random(255),
-      random(255),
-      this.life
-    );
-
-    strokeWeight(3);
-
     ellipse(this.x, this.y, this.size);
-  }
-}
 
+    for (let i = 0; i < 18; i++) {
+
+      let a = i * 20;
+
+      let sx = this.x + cos(a) * this.size;
+
+      let sy = this.y + sin(a) * this.size;
+
+      line(this.x, this.y, sx, sy);
+    }
+  }
 // =========================================================
 // SCENE 6 — INDIA MAP
-// =========================================================
-
-// =========================================================
-// IMPROVED INDIA MAP SCENE
-// =========================================================
-
+}
 function indiaScene() {
-
-  background(235, 245, 255);
+  background(10, 20, 45); // Dark background taaki image chamke
 
   textAlign(CENTER);
+  fill(255, 215, 0); // Golden Color
+  textSize(44);
+  text("Unity In Diversity", width / 2, 70);
 
-  fill(20);
+  // --- IMAGE LOGIC START ---
+  imageMode(CENTER);
+  // Image ko screen ke center mein aur bada dikhayenge
+  // width/2 aur height/2 center position hai
+  // 950 aur 650 image ka size hai (adjust kar sakte ho)
+  image(finalMapImg, width / 2, height / 2, 950, 650); 
+  // --- IMAGE LOGIC END ---
 
-  textSize(48);
-
-  text("Different Cultures • One India", width / 2, 70);
-
-  push();
-
-  translate(width / 2, height / 2 + 20);
-
-  scale(1.25);
-
-  // INDIA MAP
-  fill(255, 153, 51);
-
-  stroke(40);
-
-  strokeWeight(3);
-
-  beginShape();
-
-  // NORTH
-  vertex(-40, -250);
-  vertex(20, -280);
-  vertex(80, -250);
-  vertex(140, -210);
-
-  // NORTHEAST
-  vertex(190, -150);
-  vertex(210, -80);
-
-  // EAST
-  vertex(200, 20);
-  vertex(250, 100);
-  vertex(220, 190);
-
-  // SOUTH
-  vertex(180, 300);
-  vertex(120, 380);
-  vertex(70, 450);
-  vertex(20, 520);
-
-  // TIP
-  vertex(-10, 560);
-
-  // WEST SOUTH
-  vertex(-40, 500);
-  vertex(-90, 420);
-  vertex(-150, 330);
-
-  // WEST
-  vertex(-210, 200);
-  vertex(-250, 70);
-  vertex(-240, -30);
-
-  // NORTHWEST
-  vertex(-180, -140);
-  vertex(-120, -220);
-
-  endShape(CLOSE);
-
-  // KASHMIR
-  beginShape();
-
-  fill(255, 180, 70);
-
-  vertex(-80, -280);
-  vertex(-40, -330);
-  vertex(0, -300);
-  vertex(-20, -250);
-
-  endShape(CLOSE);
-
-  // ASHOK CHAKRA
-  fill(0, 0, 150);
-
-  ellipse(20, 120, 60);
-
-  stroke(255);
-
-  strokeWeight(1.5);
-
-  for (let i = 0; i < 360; i += 15) {
-
-    line(
-      20,
-      120,
-      20 + cos(i) * 25,
-      120 + sin(i) * 25
-    );
-  }
-
-  pop();
-
-  // CULTURAL LIGHTS
-  let cities = [
-    [580, 190],   // Delhi
-    [710, 300],   // Kolkata
-    [620, 430],   // Mumbai
-    [720, 540],   // Chennai
-    [820, 420]    // Bangalore
-  ];
-
-  // GLOWING CONNECTIONS
-  stroke(0, 150, 255, 180);
-
-  strokeWeight(4);
-
-  for (let i = 0; i < cities.length - 1; i++) {
-
-    line(
-      cities[i][0],
-      cities[i][1],
-      cities[i + 1][0],
-      cities[i + 1][1]
-    );
-  }
-
-  // CITY LIGHTS
-  for (let i = 0; i < cities.length; i++) {
-
-    fill(
-      random(255),
-      random(255),
-      random(255)
-    );
-
-    ellipse(
-      cities[i][0],
-      cities[i][1],
-      20 + sin(frameCount * 4 + i * 30) * 6
-    );
-  }
-
-  // MOUSE GLOW
+  // MOUSE GLOW (Tera purana wala logic, photo ke upar achha lagega)
   noStroke();
+  fill(255, 255, 0, 40); // Thoda transparency kam ki hai
+  ellipse(mouseX, mouseY, 120);
 
-  fill(255, 255, 0, 80);
-
-  ellipse(mouseX, mouseY, 90);
-
-  fill(50);
-
+  fill(255);
   textSize(22);
-
-  text(
-    "Move mouse across India to spread unity",
-    width / 2,
-    660
-  );
+  text("One Nation • Many Cultures • Infinite Colors", width / 2, height - 60);
 }
