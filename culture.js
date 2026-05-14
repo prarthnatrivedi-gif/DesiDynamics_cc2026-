@@ -5,16 +5,18 @@ let rangoliDots = [];
 let finalMapImg;
 let curtainWidth = 400; 
 let stateIdx = 0;
-let isMusicStarted = false; // Isse music pehle click par shuru hoga
+let isMusicStarted = false;
 let fwSound;
+let ghoomarMusic;
+let crackersMusic;
 
 function preload() {
-  finalMapImg = loadImage('image_2c3dd6.png'); // Teri map photo
-  birdSound = loadSound('birds.mp3');         // Birds ki sound
-  bgMusic = loadSound('music.mp3');           // Teri compressed tabla-flute sound
+  finalMapImg = loadImage('image_2c3dd6.png'); 
+  birdSound = loadSound('birds.mp3');         
+  bgMusic = loadSound('music.mp3');           
+  ghoomarMusic = loadSound('ghoomar.mp3'); 
+  crackersMusic = loadSound('crackers.mp3');  
 }
-
-
 function setup() {
   createCanvas(windowWidth, windowHeight);
   angleMode(DEGREES);
@@ -37,8 +39,25 @@ function draw() {
   } else {
     bgMusic.stop();
   }
-
-  // Scene Switching (Ek ke baad ek "else if" use karo)
+// SCENE 4 (GHOOMAR) MUSIC LOGIC 
+  if (scene == 3) {
+    if (isMusicStarted && !ghoomarMusic.isPlaying()) {
+      ghoomarMusic.loop();
+      ghoomarMusic.setVolume(0.6); 
+    }
+  } else {
+    ghoomarMusic.stop(); // Scene 5 
+  }
+  //  SCENE 5 (CRACKERS/DIYA) MUSIC LOGIC 
+  if (scene == 4) {
+    if (isMusicStarted && !crackersMusic.isPlaying()) {
+      crackersMusic.loop();
+      crackersMusic.setVolume(0.5); 
+    }
+  } else {
+    crackersMusic.stop(); // Scene 6 
+  }
+ 
   if (scene == 0) travellerScene();
   else if (scene == 1) {
     sunriseScene();
@@ -54,12 +73,9 @@ function draw() {
 
   nextButton();
 }
-
-
 // =========================================================
 // UI & NAVIGATION
 // =========================================================
-
 function nextButton() {
   push();
   fill(20);
@@ -74,18 +90,13 @@ function nextButton() {
   pop();
 }
 function mousePressed() {
-  // Pehla click hote hi music ka flag ON ho jayega
   if (!isMusicStarted) isMusicStarted = true;
-
-  // Next Button ka logic (Jo tune pehle likha tha)
   if (mouseX > width - 160 && mouseX < width - 30 && mouseY > height - 80 && mouseY < height - 30) {
     scene++;
     if (scene > 5) scene = 0;
     if (scene == 3) curtainWidth = 400; 
   }
 }
-
-
 // =========================================================
 // SCENE 1 — TRAVELLER (FIXED)
 // =========================================================
@@ -106,15 +117,14 @@ function travellerScene() {
   noStroke();
   ellipse(1100, 120, 120);
 
-  // 3. CLOUDS (Direct code to avoid function error)
+  // 3. CLOUDS 
   fill(255);
   ellipse(250, 130, 60, 40);
   ellipse(280, 120, 65, 45);
   ellipse(450, 100, 80, 50);
   ellipse(480, 90, 70, 40);
 
-  // 4. PERSON - Constrained to Road boundaries
-  // Yahan 450 aur 830 traveller ko road ke andar rakhenge
+  // 4. PERSON
   let px = constrain(mouseX, 450, 830); 
   drawTraveller(px, 550);
 
@@ -149,10 +159,8 @@ function drawTraveller(x, y) {
   fill(160, 70, 40);
   rect(x - 20, y - 80, 28, 35, 6);
 }
-
-
 // =========================================================
-// SCENE 1 — SUNRISE (SOUND HERE)
+// SCENE 1 — SUNRISE
 // =========================================================
 function sunriseScene() {
   let skyTransition = map(mouseY, 0, height, 1, 0);
@@ -180,7 +188,7 @@ function sunriseScene() {
 }
 
 // =========================================================
-// SCENE 3 — INTERACTIVE TRADITIONAL RANGOLI (CRASH-PROOF)
+// SCENE 3 — INTERACTIVE TRADITIONAL RANGOLI
 // =========================================================
 function rangoliScene() {
 
@@ -209,27 +217,17 @@ function rangoliScene() {
   translate(width / 2, height / 2);
 
   rotate(frameCount * 0.05);
-
-  // =====================================================
   // OUTER PETALS
-  // =====================================================
-
   for (let i = 0; i < 16; i++) {
-
     push();
-
     rotate(i * 22.5);
-
     let px = cos(i * 22.5) * 190;
     let py = sin(i * 22.5) * 190;
-
     let d = dist(mouseX - width / 2, mouseY - height / 2, px, py);
 
     // HUMAN INTERACTION
     if (d < 90) {
-
       fill(255, 180, 120);
-
       rangoliDots.push({
         x: width / 2 + px,
         y: height / 2 + py,
@@ -264,11 +262,7 @@ function rangoliScene() {
 
     pop();
   }
-
-  // =====================================================
   // INNER FLOWER
-  // =====================================================
-
   for (let i = 0; i < 12; i++) {
 
     push();
@@ -283,11 +277,7 @@ function rangoliScene() {
 
     pop();
   }
-
-  // =====================================================
   // CENTER MANDALA
-  // =====================================================
-
   noStroke();
 
   fill(255, 210, 120);
@@ -308,11 +298,8 @@ function rangoliScene() {
   ellipse(0, 0, 220);
 
   pop();
-
-  // =====================================================
   // PARTICLES
-  // =====================================================
-
+  
   for (let i = rangoliDots.length - 1; i >= 0; i--) {
 
     let p = rangoliDots[i];
@@ -331,7 +318,7 @@ function rangoliScene() {
     }
   }
 
-  // =====================================================
+ 
   // DIYA FOLLOWING MOUSE
   // =====================================================
 
